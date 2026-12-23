@@ -1,0 +1,775 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>♡ My Schedule ♡</title>
+
+<!-- =========================
+     見た目（CSS）
+========================== -->
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Yu Gothic", "Meiryo", sans-serif;
+    background: #ffeaf1;
+    color: #49343c;
+    margin: 0;
+    padding: 20px 12px;
+}
+
+.container {
+    max-width: 480px;
+    margin: 20px auto;
+    padding: 25px 18px;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 5px 20px rgba(180,100,130,0.12);
+}
+
+h1 {
+    text-align: center;
+    color: #d66b91;
+    font-size: 27px;
+    margin-bottom: 25px;
+}
+
+h2 {
+    font-size: 19px;
+    color: #c75f86;
+    margin-top: 25px;
+}
+
+/* カレンダーの上の部分 */
+.calendar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.calendar-header h2 {
+    margin: 0;
+    font-size: 20px;
+}
+
+button {
+    background: #f9d4e1;
+    color: #653849;
+    border: 1px solid #e9aabe;
+    border-radius: 9px;
+    padding: 9px 12px;
+    min-height: 44px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+button:hover {
+    background: #f2b9ce;
+}
+
+button:focus-visible,
+input:focus-visible {
+    outline: 3px solid #a64d72;
+    outline-offset: 3px;
+}
+
+/* カレンダー */
+.calendar {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+}
+
+.day-name {
+    text-align: center;
+    padding: 8px 0;
+    background: #fbe1ea;
+    color: #a94f75;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.day {
+    min-width: 0;
+    min-height: 55px;
+    border: 1px solid #f5dce5;
+    border-radius: 8px;
+    background: #fff8fa;
+    padding: 5px 2px;
+    text-align: center;
+    cursor: pointer;
+    color: #49343c;
+}
+
+.day:hover {
+    background: #fce4ec;
+}
+
+.day.selected {
+    background: #f3bfd1;
+    border: 2px solid #d66b91;
+}
+
+.day.today {
+    font-weight: bold;
+    color: #bd527b;
+}
+
+.day.empty {
+    visibility: hidden;
+}
+
+.day-number {
+    display: block;
+    font-size: 14px;
+}
+
+.dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #d66b91;
+    margin: 3px 1px 0;
+}
+
+.dot.done {
+    background: #b9a5ae;
+}
+
+.day:focus-visible {
+    outline: 3px solid #a64d72;
+    outline-offset: 2px;
+}
+
+/* 選択した日付 */
+.selected-date {
+    color: #c75f86;
+    font-weight: bold;
+    margin-top: 25px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #f3d3df;
+}
+
+/* 入力部分 */
+.input-area {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.input-area input {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid #f5c6d6;
+    border-radius: 9px;
+    font-size: 15px;
+    background: #fffafd;
+    color: #49343c;
+}
+
+.input-row {
+    display: flex;
+    gap: 8px;
+}
+
+.input-row input {
+    flex: 1;
+    min-width: 0;
+}
+
+.add-button {
+    white-space: nowrap;
+}
+
+/* ToDo一覧 */
+ul {
+    padding: 0;
+    list-style: none;
+}
+
+.todo-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 13px 3px;
+    border-bottom: 1px solid #f5dce5;
+}
+
+.todo-item input {
+    width: 22px;
+    height: 22px;
+    accent-color: #d66b91;
+    flex-shrink: 0;
+}
+
+.todo-text {
+    flex: 1;
+    overflow-wrap: anywhere;
+    font-size: 14px;
+}
+
+.completed {
+    text-decoration: line-through;
+    color: #999;
+}
+
+.delete-button {
+    background: #fff0f4;
+    padding: 7px 10px;
+}
+
+/* 全体の予定一覧 */
+.all-task {
+    padding: 12px 10px;
+    margin-bottom: 9px;
+    background: #fff5f8;
+    border-radius: 10px;
+    border: 1px solid #f5dce5;
+}
+
+.task-date {
+    color: #bd527b;
+    font-size: 12px;
+    font-weight: bold;
+    margin-bottom: 7px;
+}
+
+.task-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 7px 0;
+}
+
+.task-row input {
+    width: 20px;
+    height: 20px;
+    accent-color: #d66b91;
+    flex-shrink: 0;
+}
+
+.task-row span {
+    flex: 1;
+    overflow-wrap: anywhere;
+    font-size: 14px;
+}
+
+.overdue {
+    color: #b33a55;
+    font-weight: bold;
+}
+
+.empty-message {
+    text-align: center;
+    color: #987c87;
+    font-size: 14px;
+    line-height: 1.8;
+    padding: 15px 0;
+}
+
+.count {
+    color: #a65d7a;
+    font-size: 13px;
+    text-align: right;
+}
+
+.section-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.section-title h2 {
+    margin-bottom: 12px;
+}
+
+@media (max-width: 360px) {
+    .container {
+        padding: 20px 12px;
+    }
+
+    .day {
+        min-height: 48px;
+    }
+
+    .calendar {
+        gap: 3px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- =========================
+     画面の部品（HTML）
+========================== -->
+
+<div class="container">
+
+    <h1>♡ My Schedule ♡</h1>
+
+    <!-- カレンダーの月切り替え -->
+    <div class="calendar-header">
+        <button id="prev-month">◀ 前月</button>
+        <h2 id="month-title"></h2>
+        <button id="next-month">次月 ▶</button>
+    </div>
+
+    <!-- カレンダーを表示する場所 -->
+    <div class="calendar" id="calendar"></div>
+
+    <!-- 選択した日付 -->
+    <div class="selected-date" id="selected-date"></div>
+
+    <!-- ToDoの入力 -->
+    <div class="input-area">
+        <input
+            type="text"
+            id="todo-input"
+            placeholder="やることを入力"
+            aria-label="やることを入力"
+        >
+
+        <div class="input-row">
+            <input
+                type="date"
+                id="deadline-input"
+                aria-label="期限の日付"
+            >
+            <button class="add-button" id="add-button">
+                追加 ♡
+            </button>
+        </div>
+    </div>
+
+    <!-- 選択した日のToDo -->
+    <h2>♡ この日のToDo</h2>
+    <ul id="todo-list"></ul>
+    <p id="empty-message" class="empty-message">
+        この日の予定はまだありません ♡
+    </p>
+
+    <p class="count" id="day-count"></p>
+
+    <!-- 全体の予定 -->
+    <h2>♡ すべての予定</h2>
+    <div id="all-tasks"></div>
+
+    <p class="count" id="all-count"></p>
+
+</div>
+
+<!-- =========================
+     動き（JavaScript）
+========================== -->
+
+<script>
+
+// 画面の部品を取得
+const input = document.getElementById("todo-input");
+const deadlineInput = document.getElementById("deadline-input");
+const addButton = document.getElementById("add-button");
+const calendar = document.getElementById("calendar");
+const monthTitle = document.getElementById("month-title");
+const selectedDateText = document.getElementById("selected-date");
+const todoList = document.getElementById("todo-list");
+const emptyMessage = document.getElementById("empty-message");
+const allTasks = document.getElementById("all-tasks");
+
+// 今日の日付を取得
+const today = new Date();
+
+function formatDate(date) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, "0");
+    const d = String(date.getDate()).padStart(2, "0");
+    return y + "-" + m + "-" + d;
+}
+
+const todayString = formatDate(today);
+
+// 選択中の日付と表示中の月
+let selectedDate = todayString;
+let currentYear = today.getFullYear();
+let currentMonth = today.getMonth();
+
+// ToDoの配列
+let todos = [];
+
+// 保存データを読み込む
+try {
+    const saved = localStorage.getItem("myCalendarTodos");
+
+    if (saved) {
+        const data = JSON.parse(saved);
+
+        if (Array.isArray(data)) {
+            todos = data.filter(todo =>
+                todo &&
+                typeof todo.text === "string" &&
+                typeof todo.date === "string" &&
+                typeof todo.completed === "boolean"
+            );
+        }
+    }
+} catch (error) {
+    todos = [];
+}
+
+// データを保存する
+function saveTodos() {
+    try {
+        localStorage.setItem(
+            "myCalendarTodos",
+            JSON.stringify(todos)
+        );
+    } catch (error) {
+        // 保存に失敗してもアプリを止めない
+    }
+}
+
+// 日付を日本語にする
+function japaneseDate(dateString) {
+    const parts = dateString.split("-");
+    return Number(parts[0]) + "年" +
+        Number(parts[1]) + "月" +
+        Number(parts[2]) + "日";
+}
+
+// カレンダーを表示する
+function displayCalendar() {
+
+    calendar.innerHTML = "";
+
+    monthTitle.textContent =
+        currentYear + "年 " + (currentMonth + 1) + "月";
+
+    // 曜日の表示
+    const days = ["日", "月", "火", "水", "木", "金", "土"];
+
+    days.forEach(day => {
+        const div = document.createElement("div");
+        div.className = "day-name";
+        div.textContent = day;
+        calendar.appendChild(div);
+    });
+
+    // 月の最初の曜日と日数
+    const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+    const lastDate = new Date(currentYear, currentMonth + 1, 0).getDate();
+
+    // 最初の曜日まで空白を作る
+    for (let i = 0; i < firstDay; i++) {
+        const empty = document.createElement("div");
+        empty.className = "day empty";
+        calendar.appendChild(empty);
+    }
+
+    // 1日から月末まで表示
+    for (let day = 1; day <= lastDate; day++) {
+
+        const dateString =
+            currentYear + "-" +
+            String(currentMonth + 1).padStart(2, "0") + "-" +
+            String(day).padStart(2, "0");
+
+        const button = document.createElement("button");
+        button.className = "day";
+
+        // 日付の数字
+        const number = document.createElement("span");
+        number.className = "day-number";
+        number.textContent = day;
+        button.appendChild(number);
+
+        // その日の予定を取得
+        const dayTodos = todos.filter(todo =>
+            todo.date === dateString
+        );
+
+        // 予定がある日はマークを表示
+        dayTodos.slice(0, 3).forEach(todo => {
+            const dot = document.createElement("span");
+            dot.className = todo.completed ? "dot done" : "dot";
+            button.appendChild(dot);
+        });
+
+        // 選択中の日付
+        if (dateString === selectedDate) {
+            button.classList.add("selected");
+        }
+
+        // 今日の日付
+        if (dateString === todayString) {
+            button.classList.add("today");
+        }
+
+        // 日付を選んだとき
+        button.addEventListener("click", function() {
+            selectedDate = dateString;
+            displayAll();
+        });
+
+        button.setAttribute(
+            "aria-label",
+            japaneseDate(dateString) + "、予定 " +
+            dayTodos.length + " 件"
+        );
+
+        calendar.appendChild(button);
+    }
+}
+
+// 選択した日の予定を表示する
+function displayDayTodos() {
+
+    todoList.innerHTML = "";
+
+    selectedDateText.textContent =
+        "♡ " + japaneseDate(selectedDate) + " の予定";
+
+    const dayTodos = todos
+        .map((todo, index) => ({todo, index}))
+        .filter(item => item.todo.date === selectedDate);
+
+    if (dayTodos.length === 0) {
+        emptyMessage.hidden = false;
+    } else {
+        emptyMessage.hidden = true;
+    }
+
+    dayTodos.forEach(item => {
+
+        const todo = item.todo;
+        const index = item.index;
+
+        const li = document.createElement("li");
+        li.className = "todo-item";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = todo.completed;
+        checkbox.setAttribute("aria-label", todo.text + "を完了にする");
+
+        checkbox.addEventListener("change", function() {
+            todos[index].completed = checkbox.checked;
+            saveTodos();
+            displayAll();
+        });
+
+        const span = document.createElement("span");
+        span.className = "todo-text";
+        span.textContent = todo.text;
+
+        if (todo.completed) {
+            span.classList.add("completed");
+        }
+
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "delete-button";
+        deleteButton.textContent = "削除";
+
+        deleteButton.addEventListener("click", function() {
+            todos.splice(index, 1);
+            saveTodos();
+            displayAll();
+        });
+
+        li.appendChild(checkbox);
+        li.appendChild(span);
+        li.appendChild(deleteButton);
+
+        todoList.appendChild(li);
+    });
+
+    const remaining = dayTodos.filter(
+        item => !item.todo.completed
+    ).length;
+
+    document.getElementById("day-count").textContent =
+        "残り " + remaining + " 件 / 全部で " +
+        dayTodos.length + " 件";
+}
+
+// 全体の予定を表示する
+function displayAllTasks() {
+
+    allTasks.innerHTML = "";
+
+    // 日付順に並べ替える
+    const sortedTodos = todos
+        .map((todo, index) => ({todo, index}))
+        .sort((a, b) =>
+            a.todo.date.localeCompare(b.todo.date)
+        );
+
+    if (sortedTodos.length === 0) {
+        const p = document.createElement("p");
+        p.className = "empty-message";
+        p.textContent = "まだ予定がありません ♡";
+        allTasks.appendChild(p);
+    }
+
+    sortedTodos.forEach(item => {
+
+        const todo = item.todo;
+        const index = item.index;
+
+        const box = document.createElement("div");
+        box.className = "all-task";
+
+        const date = document.createElement("div");
+        date.className = "task-date";
+
+        // 期限が過ぎているか確認
+        if (!todo.completed && todo.date < todayString) {
+            date.textContent =
+                "⚠ 期限切れ：" + japaneseDate(todo.date);
+            date.classList.add("overdue");
+        } else {
+            date.textContent = "♡ " + japaneseDate(todo.date);
+        }
+
+        const row = document.createElement("div");
+        row.className = "task-row";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = todo.completed;
+        checkbox.setAttribute("aria-label", todo.text + "を完了にする");
+
+        checkbox.addEventListener("change", function() {
+            todos[index].completed = checkbox.checked;
+            saveTodos();
+            displayAll();
+        });
+
+        const span = document.createElement("span");
+        span.textContent = todo.text;
+
+        if (todo.completed) {
+            span.classList.add("completed");
+        }
+
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "delete-button";
+        deleteButton.textContent = "削除";
+
+        deleteButton.addEventListener("click", function() {
+            todos.splice(index, 1);
+            saveTodos();
+            displayAll();
+        });
+
+        row.appendChild(checkbox);
+        row.appendChild(span);
+        row.appendChild(deleteButton);
+
+        box.appendChild(date);
+        box.appendChild(row);
+
+        allTasks.appendChild(box);
+    });
+
+    const remaining = todos.filter(
+        todo => !todo.completed
+    ).length;
+
+    document.getElementById("all-count").textContent =
+        "残り " + remaining + " 件 / 全部で " +
+        todos.length + " 件";
+}
+
+// 全体を更新する
+function displayAll() {
+    displayCalendar();
+    displayDayTodos();
+    displayAllTasks();
+}
+
+// 予定を追加する
+function addTodo() {
+
+    const text = input.value.trim();
+    const date = deadlineInput.value || selectedDate;
+
+    if (text === "") {
+        input.focus();
+        return;
+    }
+
+    todos.push({
+        text: text,
+        date: date,
+        completed: false
+    });
+
+    // 追加した日付の月を表示
+    selectedDate = date;
+
+    const parts = date.split("-");
+    currentYear = Number(parts[0]);
+    currentMonth = Number(parts[1]) - 1;
+
+    saveTodos();
+    displayAll();
+
+    input.value = "";
+    deadlineInput.value = "";
+    input.focus();
+}
+
+// 追加ボタン
+addButton.addEventListener("click", addTodo);
+
+// Enterキー
+input.addEventListener("keydown", function(event) {
+    if (event.key === "Enter") {
+        addTodo();
+    }
+});
+
+// 前の月
+document.getElementById("prev-month")
+    .addEventListener("click", function() {
+
+        currentMonth--;
+
+        if (currentMonth < 0) {
+            currentMonth = 11;
+            currentYear--;
+        }
+
+        displayCalendar();
+    });
+
+// 次の月
+document.getElementById("next-month")
+    .addEventListener("click", function() {
+
+        currentMonth++;
+
+        if (currentMonth > 11) {
+            currentMonth = 0;
+            currentYear++;
+        }
+
+        displayCalendar();
+    });
+
+// 最初の画面を表示
+displayAll();
+
+</script>
+
+</body>
+</html>
